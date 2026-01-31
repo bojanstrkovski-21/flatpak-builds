@@ -1,0 +1,64 @@
+app-id: com.sublimetext.four
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: sublime_text
+
+finish-args:
+  - --filesystem=home
+  - --socket=x11
+  - --socket=wayland
+  - --device=dri
+  - --share=network
+  - --share=ipc
+
+modules:
+  - name: sublime-text
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/sublime-text
+      - mv * /app/sublime-text/
+
+      - mkdir -p /app/bin
+      - |
+        cat > /app/bin/sublime_text <<'EOF'
+        #!/bin/sh
+        exec /app/sublime-text/sublime_text "$@"
+        EOF
+      - chmod +x /app/bin/sublime_text
+
+      - install -Dm644 /app/sublime-text/sublime_text.desktop /app/share/applications/com.sublimetext.four.desktop
+      - install -Dm644 /app/sublime-text/Icon/256x256/sublime-text.png /app/share/icons/hicolor/256x256/apps/com.sublimetext.four.png
+
+      - sed -i 's|^Exec=.*|Exec=sublime_text %F|' /app/share/applications/com.sublimetext.four.desktop
+      - sed -i 's|^Icon=.*|Icon=com.sublimetext.four|' /app/share/applications/com.sublimetext.four.desktop
+
+    sources:
+      - type: archive
+        url: https://download.sublimetext.com/sublime_text_build_4200_x64.tar.xz
+        sha256: "36f69c551ad18ee46002be4d9c523fe545d93b67fea67beea731e724044b469f"
+
+  - name: metainfo
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/share/metainfo
+      - |
+        cat > /app/share/metainfo/com.sublimetext.four.metainfo.xml <<'EOF'
+        <?xml version="1.0" encoding="UTF-8"?>
+        <component type="desktop-application">
+          <id>com.sublimetext.four</id>
+          <name>Sublime Text 4</name>
+          <summary>Advanced text editor for code, markup and prose</summary>
+          <description>
+            <p>Sublime Text is a sophisticated text editor for code, markup and prose.</p>
+            <p>You’ll love the slick user interface, extraordinary features and amazing performance.</p>
+          </description>
+          <metadata_license>CC0-1.0</metadata_license>
+          <project_license>Proprietary</project_license>
+          <developer_name>Sublime HQ Pty Ltd</developer_name>
+          <url type="homepage">https://www.sublimetext.com</url>
+          <provides>
+            <binary>sublime_text</binary>
+          </provides>
+        </component>
+        EOF
